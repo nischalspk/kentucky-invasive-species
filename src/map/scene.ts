@@ -32,14 +32,14 @@ export interface Scene {
 
 // Elevation (m) to colour, lowland green to ridge tan.
 const RAMP: [number, number, number, number][] = [
-  [80, 62, 103, 70],
-  [150, 79, 118, 66],
-  [220, 108, 132, 68],
-  [300, 139, 140, 74],
-  [400, 158, 134, 78],
-  [550, 150, 114, 74],
-  [750, 138, 106, 82],
-  [1070, 188, 172, 148],
+  [80, 53, 87, 63],
+  [150, 74, 106, 66],
+  [220, 104, 124, 67],
+  [300, 139, 140, 73],
+  [400, 178, 158, 95],
+  [550, 196, 171, 122],
+  [750, 207, 181, 134],
+  [1070, 233, 221, 196],
 ];
 
 function terrainColor(elevation: number, shade: number): string {

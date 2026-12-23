@@ -6,7 +6,9 @@
     <title>Kentucky Invasive Species Map</title>
   </head>
   <body>
-    <canvas id="map" tabindex="0" aria-label="Hex map of Kentucky. Drag or use arrow keys to pan; plus and minus to zoom; 0 to reset."></canvas>
+    <canvas id="map" tabindex="0" role="application"
+      aria-label="Hex map of Kentucky. Arrow keys pan, plus and minus zoom, 0 resets, Enter opens the county at the centre, slash searches."></canvas>
+    <i id="crosshair" aria-hidden="true"></i>
 
     <header class="card topbar">
       <h1>Kentucky Invasive Species</h1>
@@ -21,6 +23,7 @@
     </header>
 
     <div class="side">
+      <button id="legend-toggle" class="card" type="button" aria-expanded="false" aria-controls="legend">Legend</button>
       <section id="legend" class="card legend" aria-label="Legend"></section>
       <p class="card note">Banners show how many species are recorded in that city’s <em>county</em>. Click the map for county details.</p>
     </div>

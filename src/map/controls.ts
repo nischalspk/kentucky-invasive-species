@@ -4,7 +4,7 @@ import type { Camera } from "./camera";
 export function attachControls(
   canvas: HTMLCanvasElement,
   camera: Camera,
-  onClick: (x: number, y: number) => void,
+  onClick: (x: number, y: number, fromKeyboard?: boolean) => void,
 ) {
   let press: { x: number; y: number } | null = null; // a click, unless it moves
   const pointers = new Map<number, { x: number; y: number }>();
@@ -75,6 +75,15 @@ export function attachControls(
       "-": () => camera.zoomAt(1 / 1.5),
       "0": () => camera.reset(),
     };
+    // Arrows scroll panels and move between tabs; they pan only from the map itself.
+    const onMap = event.target === canvas || event.target === document.body;
+    if (event.key.startsWith("Arrow") && !onMap) return;
+    if (event.key === "Enter" && event.target === canvas) {
+      // Select the county under the crosshair.
+      event.preventDefault();
+      onClick(camera.width / 2, camera.height / 2, true);
+      return;
+    }
     const action = actions[event.key];
     if (action) {
       event.preventDefault();

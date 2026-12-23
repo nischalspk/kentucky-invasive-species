@@ -14,7 +14,9 @@ export function createBanners(places: Places, counties: CountyStats[]) {
 
   function draw(ctx: CanvasRenderingContext2D, { x, y, k }: View, width: number, height: number, zoom: number): Box[] {
     // Smaller cities join as you zoom in; larger ones claim space first.
-    const smallest = zoom < 1.5 ? 25000 : zoom < 2.5 ? 12000 : zoom < 4.5 ? 4000 : 0;
+    // A narrow screen has less room, so it waits longer before adding cities.
+    const room = zoom * Math.min(1, width / 1000);
+    const smallest = room < 0.6 ? 60000 : room < 1.5 ? 25000 : room < 2.5 ? 12000 : room < 4.5 ? 4000 : 0;
     boxes = [];
     ctx.textBaseline = "middle";
     ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
@@ -62,8 +64,12 @@ export function createBanners(places: Places, counties: CountyStats[]) {
   }
 
   /** The county of the banner at a screen point, if any. */
-  const hit = (sx: number, sy: number) =>
-    boxes.find(({ box: [x0, y0, x1, y1] }) => sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1)?.county;
+  const hit = (sx: number, sy: number) => {
+    const slack = matchMedia("(pointer: coarse)").matches ? 8 : 0; // fingers are blunt
+    return boxes.find(
+      ({ box: [x0, y0, x1, y1] }) => sx >= x0 - slack && sx <= x1 + slack && sy >= y0 - slack && sy <= y1 + slack,
+    )?.county;
+  };
 
   return { cities, draw, hit };
 }

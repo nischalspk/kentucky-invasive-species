@@ -32,7 +32,8 @@ export class Camera {
     this.height = height;
     const [x0, y0, x1, y1] = this.bounds;
     // Leave room for the cards around the edges.
-    this.fitK = Math.min((width * 0.94) / (x1 - x0), (height * 0.68) / (y1 - y0));
+    const across = width <= 800 ? 0.98 : 0.94; // phones need every pixel
+    this.fitK = Math.min((width * across) / (x1 - x0), (height * 0.68) / (y1 - y0));
     if (first) this.reset(false);
     else {
       this.view.k = this.target.k = this.fitK * zoom;
@@ -58,17 +59,17 @@ export class Camera {
   }
 
   /**
-   * Glide to a world point at a zoom relative to the whole-state view, placing it
-   * `shift` screen pixels left of centre to clear a side panel.
+   * Glide to a world point at a zoom relative to the whole-state view. `left` and
+   * `up` move it off centre by screen pixels, to clear a side panel or bottom sheet.
    */
-  focus(x: number, y: number, zoom: number, shift = 0, animate = true) {
+  focus(x: number, y: number, zoom: number, { left = 0, up = 0, animate = true } = {}) {
     const k = this.clampK(this.fitK * zoom);
-    this.moveTo({ x: x + shift / k, y, k }, animate);
+    this.moveTo({ x, y, k }, animate, left / k, up / k);
   }
 
   /** The zoom at which a box of this many world metres comfortably fits. */
-  zoomToFit(width: number, height: number, screenWidth = this.width) {
-    return Math.min((screenWidth * 0.5) / width, (this.height * 0.5) / height) / this.fitK;
+  zoomToFit(width: number, height: number, screenWidth = this.width, screenHeight = this.height) {
+    return Math.min((screenWidth * 0.5) / width, (screenHeight * 0.5) / height) / this.fitK;
   }
 
   /** The view being glided to, with zoom relative to the whole state. */
@@ -107,11 +108,12 @@ export class Camera {
     return Math.min(this.fitK * MAX_ZOOM, Math.max(this.fitK * MIN_ZOOM, k));
   }
 
-  private moveTo(next: View, animate: boolean) {
+  /** The centre stays over the state; the offset is applied after that limit. */
+  private moveTo(next: View, animate: boolean, dx = 0, dy = 0) {
     const [x0, y0, x1, y1] = this.bounds;
     this.target = {
-      x: Math.min(x1, Math.max(x0, next.x)),
-      y: Math.min(y1, Math.max(y0, next.y)),
+      x: Math.min(x1, Math.max(x0, next.x)) + dx,
+      y: Math.min(y1, Math.max(y0, next.y)) + dy,
       k: this.clampK(next.k),
     };
     if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) this.view = { ...this.target };

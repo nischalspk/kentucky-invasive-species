@@ -61,7 +61,7 @@ export const SPECIES: Record<string, SpeciesInfo> = {
     about:
       "First imported in 1908; the ‘Bradford’ cultivar was sold from 1961. Birds spread its fruit into fencerows, pastures, roadsides and forest edges, where it forms dense, thorny thickets.",
     action:
-      "Treat the cut stump, or it resprouts from the stump and roots. Some county Extension offices trade a free native tree for a cut Bradford pear.",
+      "Treat the cut stump, or it resprouts from the stump and roots. County Extension offices have held Bradford Pear Bounty events that trade a free native tree for a cut one.",
     report: ["pest"],
     sources: [nisic("terrestrial/plants/callery-pear"), ukForestry("Bounty")],
   },

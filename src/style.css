@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --navy-900: #0b1220;
   --navy-800: #121c31;
   --gold: #b8964e;
@@ -479,6 +480,7 @@ body {
 }
 
 .facts {
+  clear: both;
   margin: 10px 0;
 }
 
@@ -713,27 +715,47 @@ figcaption b {
   font-size: 13px;
 }
 
+#legend-toggle {
+  display: none;
+}
+
+#crosshair {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--gold-bright);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--navy-900), inset 0 0 0 2px var(--navy-900);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+#map:focus-visible + #crosshair {
+  display: block;
+}
+
 @media (max-width: 1100px) {
   .totals {
     display: none;
   }
 }
 
-@media (max-width: 800px) {
-  .minimap {
+/* Phones and other small or short screens: the legend folds away. */
+@media (max-width: 800px), (max-height: 500px) {
+  .minimap,
+  .note {
     display: none;
   }
 
-  .side {
-    width: min(300px, calc(100% - 76px));
-    max-height: calc(100% - 180px);
-  }
-
   .topbar {
+    top: max(8px, env(safe-area-inset-top));
     left: 8px;
     right: 8px;
     gap: 6px;
-    padding: 0 8px;
+    padding: 0 6px;
   }
 
   .topbar h1 {
@@ -744,34 +766,51 @@ figcaption b {
     max-width: none;
   }
 
-  .note {
-    display: none;
+  .search input {
+    font-size: 16px; /* smaller text makes iOS zoom the page on focus */
   }
 
-  .panel {
-    top: auto;
+  .topbar button,
+  .search input {
+    min-height: 42px;
+  }
+
+  .side {
     left: 8px;
-    right: 8px;
-    bottom: 8px;
-    width: auto;
-    max-height: 60%;
+    top: calc(max(8px, env(safe-area-inset-top)) + 62px);
+    width: min(336px, calc(100% - 72px));
+    max-height: calc(100% - 180px);
   }
 
-  .panel-open .zoom {
-    right: 14px;
+  .side #legend-toggle {
+    display: block;
+    min-height: 42px;
+    padding: 0 14px;
+    color: var(--ink);
+    font: 13px var(--sans);
+    cursor: pointer;
   }
 
-  .panel-open .lenses {
+  .side:not(.open) .legend {
     display: none;
   }
 
-  .guide article {
-    grid-template-columns: 1fr;
+  .zoom {
+    right: 8px;
+    top: calc(max(8px, env(safe-area-inset-top)) + 62px);
+  }
+
+  .zoom button,
+  .close {
+    width: 42px;
+    height: 42px;
   }
 
   .lenses {
-    left: 14px;
-    max-width: calc(100% - 28px);
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    max-width: calc(100% - 16px);
     flex-wrap: nowrap;
     justify-content: flex-start;
     overflow-x: auto;
@@ -792,5 +831,51 @@ figcaption b {
   .bins .range {
     font-size: 9px;
     letter-spacing: -0.02em;
+  }
+
+  .toast {
+    width: max-content;
+    max-width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 800px) {
+  .panel {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 55%;
+  }
+
+  .panel-open .zoom {
+    right: 8px;
+  }
+
+  .panel-open .lenses {
+    display: none;
+  }
+
+  .guide {
+    width: calc(100% - 12px);
+    height: calc(100% - 12px);
+  }
+
+  .guide article {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* A phone on its side: a slimmer county panel beside the map. */
+@media (min-width: 801px) and (max-height: 500px) {
+  .panel {
+    top: 70px;
+    bottom: 8px;
+  }
+
+  .panel-open .lenses {
+    max-width: calc(100% - 382px);
+    margin-left: 8px;
   }
 }

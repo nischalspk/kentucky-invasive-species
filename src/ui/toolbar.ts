@@ -12,5 +12,9 @@ export function createToolbar(nav: HTMLElement, lenses: Lens[], choose: (lens: L
     return button;
   });
   return (current: Lens) =>
-    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(lenses[i] === current)));
+    buttons.forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(lenses[i] === current));
+      // On a phone the toolbar scrolls, so keep the chosen lens in sight.
+      if (lenses[i] === current) button.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
 }

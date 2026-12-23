@@ -91,14 +91,26 @@ export function createGuide(dialog: HTMLDialogElement, data: MapData, counties: 
     ["Data limits", limits],
   ];
 
-  const body = el("div", { class: "guide-body", role: "tabpanel" });
+  const body = el("div", { class: "guide-body", role: "tabpanel", id: "guide-body", tabindex: "0" });
   const buttons = tabs.map(([name, build], i) => {
-    const button = el("button", { type: "button", role: "tab" }, name);
+    const button = el("button", { type: "button", role: "tab", id: `tab-${i}`, "aria-controls": "guide-body" }, name);
     button.addEventListener("click", () => select(i, build));
+    button.addEventListener("keydown", (event) => {
+      const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      const next = (i + step + tabs.length) % tabs.length;
+      select(next, tabs[next][1]);
+      buttons[next].focus();
+    });
     return button;
   });
   function select(index: number, build: () => (Node | string | false | undefined)[]) {
-    buttons.forEach((b, i) => b.setAttribute("aria-selected", String(i === index)));
+    buttons.forEach((b, i) => {
+      b.setAttribute("aria-selected", String(i === index));
+      b.tabIndex = i === index ? 0 : -1;
+    });
+    body.setAttribute("aria-labelledby", `tab-${index}`);
     body.replaceChildren(...build().filter((node): node is Node => node instanceof Node));
     body.scrollTop = 0;
   }

@@ -114,30 +114,50 @@ async function start() {
     minimap.setLayer(layer);
     markLens(lens);
     showLegend(lens);
+    legendToggle.textContent = `Legend: ${lens.name}`;
     saveAddress();
     requestDraw();
   }
+
+  const narrow = matchMedia("(max-width: 800px)"); // county panel is a bottom sheet
+  const legendToggle = byId<HTMLButtonElement>("legend-toggle");
+  const showLegendCard = (open: boolean) => {
+    legendToggle.setAttribute("aria-expanded", String(open));
+    legendToggle.parentElement!.classList.toggle("open", open);
+  };
+  legendToggle.addEventListener("click", () => showLegendCard(legendToggle.getAttribute("aria-expanded") !== "true"));
 
   const panel = createPanel(byId("panel"), data, stats, {
     close: () => select(null),
     lens: (key) => choose(lenses.find((l) => l.id === key)!),
   });
-  function select(county: CountyStats | null) {
+  function select(county: CountyStats | null, takeFocus = false) {
+    const hadFocus = byId("panel").contains(document.activeElement);
     selected = county;
-    if (county) panel.show(county);
-    else panel.hide();
+    if (county) {
+      panel.show(county);
+      showLegendCard(false);
+    } else panel.hide();
+    // Keyboard users land in the panel, and return to the map when it closes.
+    if (county && takeFocus) byId("panel").querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
+    else if (!county && hadFocus) canvas.focus({ preventScroll: true });
     document.body.classList.toggle("panel-open", !!county);
     saveAddress();
     requestDraw();
   }
 
   /** Select a county and glide to it (or to a point inside it, for a city). */
-  function visit(county: CountyStats, point?: { x: number; y: number }) {
-    select(county);
+  function visit(county: CountyStats, point?: { x: number; y: number }, takeFocus = true) {
+    select(county, takeFocus);
     const [x0, y0, x1, y1] = scene.shapes[county.index].bounds;
-    const panelWidth = window.innerWidth > 800 ? byId("panel").offsetWidth : 0;
-    const fit = camera.zoomToFit(x1 - x0, y1 - y0, camera.width - panelWidth);
-    camera.focus(point?.x ?? (x0 + x1) / 2, point?.y ?? (y0 + y1) / 2, point ? Math.max(4, fit) : fit, panelWidth / 2);
+    const sheet = narrow.matches ? byId("panel").offsetHeight : 0;
+    const side = narrow.matches ? 0 : byId("panel").offsetWidth;
+    const bar = narrow.matches ? 64 : 0;
+    const fit = camera.zoomToFit(x1 - x0, y1 - y0, camera.width - side, camera.height - sheet - bar);
+    camera.focus(point?.x ?? (x0 + x1) / 2, point?.y ?? (y0 + y1) / 2, point ? Math.max(4, fit) : fit, {
+      left: side / 2,
+      up: sheet ? (sheet - bar) / 2 : 0,
+    });
   }
 
   function countyAt(sx: number, sy: number): CountyStats | null {
@@ -153,7 +173,12 @@ async function start() {
     return index < 0 ? null : stats[index];
   }
 
-  attachControls(canvas, camera, (sx, sy) => select(countyAt(sx, sy)));
+  attachControls(canvas, camera, (sx, sy, fromKeyboard) => {
+    const county = countyAt(sx, sy);
+    // On a phone the sheet would cover the county, so move it into view.
+    if (county && narrow.matches) visit(county, undefined, fromKeyboard);
+    else select(county, fromKeyboard);
+  });
 
   createSearch(byId<HTMLInputElement>("search"), byId("results"), [
     ...stats.map((county) => ({ label: `${county.name} County`, detail: "county", choose: () => visit(county) })),
@@ -210,7 +235,7 @@ async function start() {
     const address = readAddress();
     choose(lenses.find((l) => l.id === address.lens) ?? lenses[0]);
     select(stats.find((c) => c.fips === address.county) ?? null);
-    if (address.view) camera.focus(...address.view, 0, false);
+    if (address.view) camera.focus(...address.view, { animate: false });
     else {
       camera.reset(false);
       viewIsDefault = true;

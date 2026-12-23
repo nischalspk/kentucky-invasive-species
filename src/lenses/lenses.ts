@@ -28,7 +28,7 @@ const RAMP = ["#8c4a22", "#ac5c20", "#cc6f1e", "#e8842a", "#f7a04a", "#ffbf74", 
 const COUNT_EDGES = [1, 2, 4, 10, 32, 100, 317]; // about half a power of ten each
 
 const ELEVATION_EDGES = [-Infinity, 150, 220, 300, 400, 550, 750];
-const ELEVATION_COLORS = ["#436c46", "#607c43", "#88884a", "#9c874d", "#95724a", "#8c6c51", "#b4a48c"];
+const ELEVATION_COLORS = ["#35573f", "#4a6a42", "#687c43", "#8b8c49", "#b29e5f", "#cfb586", "#e9ddc4"];
 
 function bin(values: number[], edges: number[], labels: string[], colors: string[]) {
   const binOf = new Int8Array(values.length).fill(-1);
