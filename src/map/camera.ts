@@ -32,7 +32,7 @@ export class Camera {
     this.height = height;
     const [x0, y0, x1, y1] = this.bounds;
     // Leave room for the cards around the edges.
-    this.fitK = Math.min((width * 0.94) / (x1 - x0), (height * 0.72) / (y1 - y0));
+    this.fitK = Math.min((width * 0.94) / (x1 - x0), (height * 0.68) / (y1 - y0));
     if (first) this.reset(false);
     else {
       this.view.k = this.target.k = this.fitK * zoom;
@@ -43,7 +43,7 @@ export class Camera {
   reset(animate = true) {
     const [x0, y0, x1, y1] = this.bounds;
     // Sit a little above centre, so the western tip clears the minimap.
-    const lift = (this.height * 0.06) / this.fitK;
+    const lift = (this.height * 0.025) / this.fitK;
     this.moveTo({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 + lift, k: this.fitK }, animate);
   }
 
@@ -55,6 +55,25 @@ export class Camera {
 
   centerOn(x: number, y: number, animate = false) {
     this.moveTo({ x, y, k: this.target.k }, animate);
+  }
+
+  /**
+   * Glide to a world point at a zoom relative to the whole-state view, placing it
+   * `shift` screen pixels left of centre to clear a side panel.
+   */
+  focus(x: number, y: number, zoom: number, shift = 0, animate = true) {
+    const k = this.clampK(this.fitK * zoom);
+    this.moveTo({ x: x + shift / k, y, k }, animate);
+  }
+
+  /** The zoom at which a box of this many world metres comfortably fits. */
+  zoomToFit(width: number, height: number, screenWidth = this.width) {
+    return Math.min((screenWidth * 0.5) / width, (this.height * 0.5) / height) / this.fitK;
+  }
+
+  /** The view being glided to, with zoom relative to the whole state. */
+  get destination() {
+    return { x: this.target.x, y: this.target.y, zoom: this.target.k / this.fitK };
   }
 
   /** Zoom by a factor, keeping the world point under (sx, sy) where it is. */

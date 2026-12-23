@@ -1,12 +1,18 @@
 /** Drag, pinch, wheel, double-click and keyboard input. */
 import type { Camera } from "./camera";
 
-export function attachControls(canvas: HTMLCanvasElement, camera: Camera) {
+export function attachControls(
+  canvas: HTMLCanvasElement,
+  camera: Camera,
+  onClick: (x: number, y: number) => void,
+) {
+  let press: { x: number; y: number } | null = null; // a click, unless it moves
   const pointers = new Map<number, { x: number; y: number }>();
 
   canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     canvas.setPointerCapture(event.pointerId);
+    press = pointers.size ? null : { x: event.clientX, y: event.clientY };
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     canvas.classList.add("dragging");
   });
@@ -15,6 +21,7 @@ export function attachControls(canvas: HTMLCanvasElement, camera: Camera) {
     const previous = pointers.get(event.pointerId);
     if (!previous) return;
     const next = { x: event.clientX, y: event.clientY };
+    if (press && Math.hypot(next.x - press.x, next.y - press.y) > 5) press = null;
     const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1];
     pointers.set(event.pointerId, next);
     if (!other) {
@@ -32,7 +39,11 @@ export function attachControls(canvas: HTMLCanvasElement, camera: Camera) {
     pointers.delete(event.pointerId);
     if (!pointers.size) canvas.classList.remove("dragging");
   };
-  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointerup", (event) => {
+    release(event);
+    if (press) onClick(event.clientX, event.clientY);
+    press = null;
+  });
   canvas.addEventListener("pointercancel", release);
 
   canvas.addEventListener(
@@ -52,6 +63,7 @@ export function attachControls(canvas: HTMLCanvasElement, camera: Camera) {
   window.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof HTMLInputElement) return;
+    if (document.querySelector("dialog[open]")) return;
     const step = 120;
     const actions: Record<string, () => void> = {
       ArrowLeft: () => camera.pan(-step, 0, true),

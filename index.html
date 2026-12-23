@@ -8,12 +8,26 @@
   <body>
     <canvas id="map" tabindex="0" aria-label="Hex map of Kentucky. Drag or use arrow keys to pan; plus and minus to zoom; 0 to reset."></canvas>
 
+    <header class="card topbar">
+      <h1>Kentucky Invasive Species</h1>
+      <dl id="totals" class="totals"></dl>
+      <div class="search">
+        <input id="search" type="search" placeholder="Find a county or city  ( / )" autocomplete="off" spellcheck="false"
+          role="combobox" aria-label="Find a county or city" aria-controls="results" aria-expanded="false" aria-autocomplete="list" />
+        <ul id="results" role="listbox" hidden></ul>
+      </div>
+      <button id="share" type="button">Share</button>
+      <button id="guide-button" type="button">Field guide</button>
+    </header>
+
     <div class="side">
-      <header class="card title-card">
-        <h1>Kentucky Invasive Species</h1>
-      </header>
       <section id="legend" class="card legend" aria-label="Legend"></section>
+      <p class="card note">Banners show how many species are recorded in that city’s <em>county</em>. Click the map for county details.</p>
     </div>
+
+    <aside id="panel" class="card panel" aria-labelledby="panel-title" hidden></aside>
+    <dialog id="guide" class="guide" aria-label="Field guide"></dialog>
+    <p id="toast" class="card toast" role="status" hidden></p>
 
     <nav id="lenses" class="card lenses" aria-label="Map lenses"></nav>
 

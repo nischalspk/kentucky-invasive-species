@@ -33,6 +33,8 @@ COUNTY_URL = "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_5
 TILE_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 FABRIC_URL = "https://api.water.usgs.gov/fabric/pygeoapi/collections/{name}/items"
 GBIF = "https://api.gbif.org/v1"
+PLACES_URL = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_gaz_place_21.txt"
+POPULATION_URL = "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv"
 GADM_KY = "USA.18_1"
 
 # Order and keys match the columns of ky_county_records.csv.
@@ -119,15 +121,51 @@ def load_counties():
         record = item.record.as_dict()
         if record["STATEFP"] == "21":
             geom = shape(item.shape.__geo_interface__)
-            counties.append({"name": record["NAME"], "fips": record["GEOID"], "geom": geom, "albers": project(geom)})
+            counties.append({"name": record["NAME"], "fips": record["GEOID"], "geom": geom, "albers": project(geom),
+                             "landSqMi": round(record["ALAND"] / 2_589_988.11)})
     counties.sort(key=lambda c: c["name"])
     assert len(counties) == 120, f"expected 120 counties, got {len(counties)}"
+    population = load_population()
+    for c in counties:
+        c["population"] = population["counties"][c["fips"]]
     write_json("counties.json", {
         "type": "FeatureCollection",
-        "features": [{"type": "Feature", "properties": {"name": c["name"], "fips": c["fips"]},
+        "features": [{"type": "Feature", "properties": {k: c[k] for k in ("name", "fips", "population", "landSqMi")},
                       "geometry": geojson_geometry(c["geom"])} for c in counties],
     })
     return counties
+
+
+def load_population():
+    """July 2025 estimates for Kentucky counties and incorporated places, keyed by GEOID."""
+    text = fetch(POPULATION_URL, "population.csv").decode("latin-1")
+    found = {"counties": {}, "places": {}}
+    for row in csv.DictReader(io.StringIO(text)):
+        if row["STATE"] != "21":
+            continue
+        if row["SUMLEV"] == "050":
+            found["counties"]["21" + row["COUNTY"]] = int(row["POPESTIMATE2025"])
+        elif row["SUMLEV"] == "162":
+            found["places"]["21" + row["PLACE"]] = int(row["POPESTIMATE2025"])
+    return found
+
+
+def build_places(index):
+    """Incorporated cities with their population and the county their centre falls in."""
+    population = load_population()["places"]
+    text = fetch(PLACES_URL, "places.txt").decode("utf-8-sig")
+    special = {"Louisville/Jefferson County metro government (balance)": "Louisville",
+               "Lexington-Fayette urban county": "Lexington"}
+    places = []
+    for row in csv.DictReader(io.StringIO(text), delimiter="|"):
+        if row["GEOID"] not in population:
+            continue
+        name = special.get(row["NAME"], row["NAME"].removesuffix(" city"))
+        lon, lat = float(row["INTPTLONG"]), float(row["INTPTLAT"])
+        county = index.locate(*to_albers.transform(lon, lat))[0]
+        places.append([name, round(lon, 4), round(lat, 4), population[row["GEOID"]], county])
+    places.sort(key=lambda p: -p[3])
+    write_json("places.json", {"columns": ["name", "lon", "lat", "population", "county"], "places": places})
 
 
 class CountyIndex:
@@ -323,6 +361,7 @@ def main():
     counties = load_counties()
     index = CountyIndex(counties)
     state = unary_union([c["albers"] for c in counties]).buffer(1).buffer(-1)
+    build_places(index)
 
     downloads = fetch_records()
     species_keys = [s[0] for s in SPECIES]
@@ -399,6 +438,8 @@ def main():
         "retrieved": today,
         "sources": [
             {"id": "counties", "title": "U.S. Census Bureau, 2025 cartographic boundary files, counties 1:500,000", "url": COUNTY_URL},
+            {"id": "population", "title": "U.S. Census Bureau, population estimates for July 1, 2025", "url": POPULATION_URL},
+            {"id": "places", "title": "U.S. Census Bureau, 2025 Gazetteer, Kentucky places", "url": PLACES_URL},
             {"id": "elevation", "title": "Terrain Tiles on AWS (Mapzen terrarium tiles)", "url": "https://registry.opendata.aws/terrain-tiles/",
              "attribution": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"},
             {"id": "water", "title": "USGS NHDPlus Version 2.1, via the National Hydrologic Geospatial Fabric", "url": "https://api.water.usgs.gov/fabric/pygeoapi"},

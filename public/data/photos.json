@@ -1,0 +1,65 @@
+{
+ "kudzu": {
+  "file": "photos/kudzu.jpg",
+  "author": "Kitty",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/221937027"
+ },
+ "amur_honeysuckle": {
+  "file": "photos/amur_honeysuckle.jpg",
+  "author": "David Weisenbeck",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/133840566"
+ },
+ "callery_pear": {
+  "file": "photos/callery_pear.jpg",
+  "author": "David Weisenbeck",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/150447412"
+ },
+ "japanese_stiltgrass": {
+  "file": "photos/japanese_stiltgrass.jpg",
+  "author": "Jeffrey A Ewick",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/94000904"
+ },
+ "emerald_ash_borer": {
+  "file": "photos/emerald_ash_borer.jpg",
+  "author": "M. Whitson",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/130125215"
+ },
+ "hemlock_woolly_adelgid": {
+  "file": "photos/hemlock_woolly_adelgid.jpg",
+  "author": "John Abrams",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/40821229"
+ },
+ "spotted_lanternfly": {
+  "file": "photos/spotted_lanternfly.jpg",
+  "author": "Nick Tobler (Cowturtle)",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/382565728"
+ },
+ "silver_carp": {
+  "file": "photos/silver_carp.jpg",
+  "author": "Bob Virag",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/57797084"
+ },
+ "zebra_mussel": {
+  "file": "photos/zebra_mussel.jpg",
+  "author": "Nick Tobler (Cowturtle)",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/49789766"
+ }
+}

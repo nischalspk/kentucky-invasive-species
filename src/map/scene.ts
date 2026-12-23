@@ -25,6 +25,8 @@ export interface Scene {
   rivers: { width: number; path: Path2D }[];
   lakes: Path2D;
   labels: CountyLabel[];
+  /** One outline and bounding box per county, in the data's order. */
+  shapes: { path: Path2D; bounds: Bounds }[];
   bounds: Bounds;
 }
 
@@ -144,6 +146,10 @@ export function buildScene(counties: Counties, water: Water, hexes: Hexes): Scen
     stateOutline: stateOutline(counties),
     rivers,
     lakes: new Path2D(worldPath(water.lakes)!),
+    shapes: counties.features.map((county) => ({
+      path: new Path2D(worldPath(county)!),
+      bounds: worldPath.bounds(county).flat() as Bounds,
+    })),
     labels: countyLabels(counties).sort((a, b) => b.area - a.area),
   };
 }

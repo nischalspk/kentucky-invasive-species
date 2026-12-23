@@ -6,6 +6,9 @@ const SEA = "#0b1220";
 const WATER = "#3f7fb8";
 const SERIF = '"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
 
+/** A screen rectangle: left, top, right, bottom. */
+export type Box = [number, number, number, number];
+
 /** How the current lens colours the hexes. */
 export interface Layer {
   fills: { color: string; path: Path2D }[];
@@ -142,7 +145,16 @@ export function createPainter(ctx: CanvasRenderingContext2D, scene: Scene, initi
     if (newLens) paintOverview(); // a highlight only changes the sharp picture
   }
 
-  function paint(view: View, width: number, height: number, dpr: number, zoom: number, moving: boolean) {
+  /** `overlay` draws above the cached map and returns boxes the county names must avoid. */
+  function paint(
+    view: View,
+    width: number,
+    height: number,
+    dpr: number,
+    zoom: number,
+    moving: boolean,
+    overlay: () => Box[],
+  ) {
     const resized = sharp.width !== ctx.canvas.width || sharp.height !== ctx.canvas.height;
     if (!moving || resized || !sharpView) {
       sharp.width = ctx.canvas.width;
@@ -166,13 +178,20 @@ export function createPainter(ctx: CanvasRenderingContext2D, scene: Scene, initi
     ctx.fillRect(0, 0, width, height);
     if (moving) place(overview, overviewView, overview.width, overview.height);
     place(sharp, sharpView, width, height);
-    paintLabels(ctx, scene, view, width, height);
+    paintLabels(ctx, scene, view, width, height, overlay());
   }
 
   return { paint, setLayer };
 }
 
-function paintLabels(ctx: CanvasRenderingContext2D, scene: Scene, { x, y, k }: View, width: number, height: number) {
+function paintLabels(
+  ctx: CanvasRenderingContext2D,
+  scene: Scene,
+  { x, y, k }: View,
+  width: number,
+  height: number,
+  reserved: Box[],
+) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
@@ -191,6 +210,8 @@ function paintLabels(ctx: CanvasRenderingContext2D, scene: Scene, { x, y, k }: V
     const textWidth = ctx.measureText(label.name).width;
     if (textWidth > label.width * k * 1.05) continue;
     if (placed.some(([px, py, pw]) => Math.abs(px - sx) < (pw + textWidth) / 2 + 3 && Math.abs(py - sy) < size)) continue;
+    if (reserved.some(([x0, y0, x1, y1]) => sx + textWidth / 2 > x0 && sx - textWidth / 2 < x1 && sy + size / 2 > y0 && sy - size / 2 < y1))
+      continue;
     placed.push([sx, sy, textWidth]);
     ctx.strokeText(label.name, sx, sy);
     ctx.fillText(label.name, sx, sy);
