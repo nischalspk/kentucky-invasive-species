@@ -1,3 +1,4 @@
+import { NO_RECORD, type Lens } from "../lenses/lenses";
 import type { View } from "./camera";
 import type { Scene } from "./scene";
 
@@ -5,8 +6,42 @@ const SEA = "#0b1220";
 const WATER = "#3f7fb8";
 const SERIF = '"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
 
-export function paintTerrain(ctx: CanvasRenderingContext2D, scene: Scene) {
-  for (const { color, path } of scene.terrain) {
+/** How the current lens colours the hexes. */
+export interface Layer {
+  fills: { color: string; path: Path2D }[];
+  /** True for record lenses, where water and borders step back. */
+  data: boolean;
+  /** Hexes outside the highlighted legend range, and those inside it. */
+  dim?: Path2D;
+  ring?: Path2D;
+}
+
+export function buildLayer(scene: Scene, lens: Lens): Layer {
+  if (lens.id === "terrain") return { fills: scene.terrain, data: false };
+  const groups = new Map<number, number[]>();
+  lens.binOf.forEach((bin, hex) => {
+    let group = groups.get(bin);
+    if (!group) groups.set(bin, (group = []));
+    group.push(hex);
+  });
+  const fills = [...groups].map(([bin, hexes]) => ({
+    color: bin < 0 ? NO_RECORD : lens.bins[bin].color,
+    path: scene.hexPath(hexes),
+  }));
+  return { fills, data: true };
+}
+
+export function highlightLayer(scene: Scene, lens: Lens, layer: Layer, range: number | null): Layer {
+  if (range === null) return layer;
+  const inside: number[] = [];
+  const outside: number[] = [];
+  lens.binOf.forEach((bin, hex) => (bin === range ? inside : outside).push(hex));
+  // "No record" covers most of the map, so outlining it would only add noise.
+  return { ...layer, dim: scene.hexPath(outside), ring: range < 0 ? undefined : scene.hexPath(inside) };
+}
+
+export function paintHexes(ctx: CanvasRenderingContext2D, fills: Layer["fills"]) {
+  for (const { color, path } of fills) {
     ctx.fillStyle = color;
     ctx.fill(path);
   }
@@ -16,6 +51,7 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, scene: Scene) {
 function paintBase(
   ctx: CanvasRenderingContext2D,
   scene: Scene,
+  layer: Layer,
   view: View,
   width: number,
   height: number,
@@ -39,26 +75,37 @@ function paintBase(
   ctx.lineWidth = px(9);
   ctx.stroke(scene.stateOutline);
 
-  paintTerrain(ctx, scene);
+  paintHexes(ctx, layer.fills);
 
   // Hex edges appear as the tiles get big enough to read.
   const hexAlpha = Math.min(0.26, Math.max(0, (zoom - 1.1) * 0.16));
-  if (hexAlpha > 0) {
-    ctx.strokeStyle = `rgba(10, 18, 30, ${hexAlpha})`;
+  if (hexAlpha > 0 || layer.data) {
+    ctx.strokeStyle = layer.data ? "rgba(150, 170, 210, 0.11)" : `rgba(10, 18, 30, ${hexAlpha})`;
     ctx.lineWidth = px(1);
     ctx.stroke(scene.hexEdges);
   }
 
-  ctx.strokeStyle = "rgba(245, 232, 196, 0.5)";
+  if (layer.dim) {
+    ctx.fillStyle = "rgba(11, 18, 32, 0.8)";
+    ctx.fill(layer.dim);
+  }
+
+  ctx.strokeStyle = `rgba(245, 232, 196, ${layer.data ? 0.24 : 0.5})`;
   ctx.lineWidth = px(Math.min(1.6, 0.6 + zoom * 0.12));
   ctx.stroke(scene.countyBorders);
 
-  ctx.fillStyle = WATER;
+  // On record lenses water turns faint, so it never hides the hexes beneath.
+  ctx.fillStyle = ctx.strokeStyle = layer.data ? "rgba(84, 156, 220, 0.45)" : WATER;
   ctx.fill(scene.lakes);
-  ctx.strokeStyle = WATER;
   for (const river of scene.rivers) {
-    ctx.lineWidth = Math.max(river.width, px(river.width / 450));
+    ctx.lineWidth = layer.data ? px(river.width / 600) : Math.max(river.width, px(river.width / 450));
     ctx.stroke(river.path);
+  }
+
+  if (layer.ring) {
+    ctx.strokeStyle = "rgba(255, 250, 235, 0.9)";
+    ctx.lineWidth = px(1.2);
+    ctx.stroke(layer.ring);
   }
 
   ctx.strokeStyle = "#d4b466";
@@ -71,7 +118,8 @@ function paintBase(
  * pictures (the last sharp frame over a whole-state overview); the sharp version
  * is painted again once the view comes to rest.
  */
-export function createPainter(ctx: CanvasRenderingContext2D, scene: Scene) {
+export function createPainter(ctx: CanvasRenderingContext2D, scene: Scene, initial: Layer) {
+  let layer = initial;
   const [x0, y0, x1, y1] = scene.bounds;
   const pad = 20000;
   const overview = document.createElement("canvas");
@@ -79,18 +127,27 @@ export function createPainter(ctx: CanvasRenderingContext2D, scene: Scene) {
   overview.width = 2400;
   overview.height = Math.round((y1 - y0 + pad * 2) * k);
   const overviewView = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k };
-  paintBase(overview.getContext("2d")!, scene, overviewView, overview.width, overview.height, 1, 1.6);
+  const paintOverview = () =>
+    paintBase(overview.getContext("2d")!, scene, layer, overviewView, overview.width, overview.height, 1, 1.6);
+  paintOverview();
 
   const sharp = document.createElement("canvas");
   const sharpCtx = sharp.getContext("2d", { alpha: false })!;
   let sharpView: View | null = null;
 
-  return function paint(view: View, width: number, height: number, dpr: number, zoom: number, moving: boolean) {
+  function setLayer(next: Layer) {
+    const newLens = next.fills !== layer.fills;
+    layer = next;
+    sharpView = null;
+    if (newLens) paintOverview(); // a highlight only changes the sharp picture
+  }
+
+  function paint(view: View, width: number, height: number, dpr: number, zoom: number, moving: boolean) {
     const resized = sharp.width !== ctx.canvas.width || sharp.height !== ctx.canvas.height;
     if (!moving || resized || !sharpView) {
       sharp.width = ctx.canvas.width;
       sharp.height = ctx.canvas.height;
-      paintBase(sharpCtx, scene, view, width, height, dpr, zoom);
+      paintBase(sharpCtx, scene, layer, view, width, height, dpr, zoom);
       sharpView = { ...view };
     }
     /** Place a picture painted for another view where it belongs in this one. */
@@ -110,7 +167,9 @@ export function createPainter(ctx: CanvasRenderingContext2D, scene: Scene) {
     if (moving) place(overview, overviewView, overview.width, overview.height);
     place(sharp, sharpView, width, height);
     paintLabels(ctx, scene, view, width, height);
-  };
+  }
+
+  return { paint, setLayer };
 }
 
 function paintLabels(ctx: CanvasRenderingContext2D, scene: Scene, { x, y, k }: View, width: number, height: number) {

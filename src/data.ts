@@ -14,6 +14,16 @@ export interface Hexes {
   hexes: [number, number, number, number][];
 }
 
+export interface Counts {
+  species: { key: string; commonName: string; scientificName: string; gbifTaxonKey: number; records: number }[];
+  /** Records per species (same order) for each hex index that has any. */
+  hexes: Record<string, number[]>;
+}
+
+export interface Sources {
+  retrieved: string;
+}
+
 async function getJson<T>(name: string): Promise<T> {
   const response = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`);
   if (!response.ok) throw new Error(`Could not load ${name}.json (${response.status})`);
@@ -21,10 +31,12 @@ async function getJson<T>(name: string): Promise<T> {
 }
 
 export async function loadMapData() {
-  const [counties, water, hexes] = await Promise.all([
+  const [counties, water, hexes, counts, sources] = await Promise.all([
     getJson<Counties>("counties"),
     getJson<Water>("water"),
     getJson<Hexes>("hexes"),
+    getJson<Counts>("counts"),
+    getJson<Sources>("sources"),
   ]);
-  return { counties, water, hexes };
+  return { counties, water, hexes, counts, sources };
 }

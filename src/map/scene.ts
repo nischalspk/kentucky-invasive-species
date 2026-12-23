@@ -18,6 +18,8 @@ export interface Scene {
   /** Hexes grouped by colour, so a frame needs one fill per colour. */
   terrain: { color: string; path: Path2D }[];
   hexEdges: Path2D;
+  /** A path covering the given hexes (by index). */
+  hexPath: (indices: number[]) => Path2D;
   countyBorders: Path2D;
   stateOutline: Path2D;
   rivers: { width: number; path: Path2D }[];
@@ -65,6 +67,13 @@ function buildTerrain({ radius, hexes }: Hexes) {
     path.closePath();
   };
 
+  const centers = hexes.map(([q, r]) => [dx * (q + r / 2), -dy * r]);
+  const hexPath = (indices: number[]) => {
+    const path = new Path2D();
+    for (const i of indices) addHex(path, centers[i][0], centers[i][1], 1.015);
+    return path;
+  };
+
   for (const [q, r, , e] of hexes) {
     const x = dx * (q + r / 2);
     const y = -dy * r;
@@ -85,7 +94,7 @@ function buildTerrain({ radius, hexes }: Hexes) {
     bounds[2] = Math.max(bounds[2], x + dx / 2);
     bounds[3] = Math.max(bounds[3], y + radius);
   }
-  return { terrain: [...groups].map(([color, path]) => ({ color, path })), hexEdges: edges, bounds };
+  return { terrain: [...groups].map(([color, path]) => ({ color, path })), hexEdges: edges, hexPath, bounds };
 }
 
 /** Outer edges only: county segments that no neighbouring county shares. */

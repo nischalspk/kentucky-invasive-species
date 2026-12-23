@@ -1,8 +1,9 @@
 import type { Camera } from "./camera";
-import { paintTerrain } from "./render";
+import { paintHexes, type Layer } from "./render";
 import type { Scene } from "./scene";
 
-export function createMinimap(canvas: HTMLCanvasElement, scene: Scene, camera: Camera) {
+export function createMinimap(canvas: HTMLCanvasElement, scene: Scene, camera: Camera, initial: Layer) {
+  let layer = initial;
   const [x0, y0, x1, y1] = scene.bounds;
   const pad = 6000;
   const worldWidth = x1 - x0 + pad * 2;
@@ -20,7 +21,7 @@ export function createMinimap(canvas: HTMLCanvasElement, scene: Scene, camera: C
     k = canvas.width / worldWidth;
     const b = base.getContext("2d")!;
     b.setTransform(k, 0, 0, k, (pad - x0) * k, (pad - y0) * k);
-    paintTerrain(b, scene);
+    paintHexes(b, layer.fills);
     b.strokeStyle = "#3f7fb8";
     b.lineWidth = 1.2 / k;
     b.stroke(scene.rivers[0].path);
@@ -30,6 +31,7 @@ export function createMinimap(canvas: HTMLCanvasElement, scene: Scene, camera: C
   }
 
   function draw() {
+    if (!base.width) return; // hidden on narrow screens
     const { x, y, k: viewK } = camera.view;
     const w = (camera.width / viewK) * k;
     const h = (camera.height / viewK) * k;
@@ -61,5 +63,10 @@ export function createMinimap(canvas: HTMLCanvasElement, scene: Scene, camera: C
     if (canvas.hasPointerCapture(event.pointerId)) jump(event);
   });
 
-  return { resize, draw };
+  function setLayer(next: Layer) {
+    layer = next;
+    resize();
+  }
+
+  return { resize, draw, setLayer };
 }

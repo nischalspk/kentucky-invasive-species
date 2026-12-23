@@ -1,0 +1,16 @@
+import type { Lens } from "../lenses/lenses";
+import { icon } from "./icons";
+
+export function createToolbar(nav: HTMLElement, lenses: Lens[], choose: (lens: Lens) => void) {
+  const buttons = lenses.map((lens) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.innerHTML = `${icon(lens.id)}<span></span>`;
+    button.querySelector("span")!.textContent = lens.name;
+    button.addEventListener("click", () => choose(lens));
+    nav.append(button);
+    return button;
+  });
+  return (current: Lens) =>
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(lenses[i] === current)));
+}
