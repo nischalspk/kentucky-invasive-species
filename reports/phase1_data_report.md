@@ -6,7 +6,7 @@ GBIF records retrieved 2026-12-23.
 
 - 120 counties, 6510 hexes (73 just outside the state line, added because they hold records)
 - Hex mean elevation from 86 m to 1065 m
-- 311 river lines, 112 lake and wide-river polygons
+- 269 river lines, 106 lake and wide-river polygons
 
 ## Comparison with ky_county_records.csv
 

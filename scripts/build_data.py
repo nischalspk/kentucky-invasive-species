@@ -236,7 +236,7 @@ def fabric_features(name, cql, bbox):
 
 def build_water(state):
     print("Water")
-    area = state.buffer(15000)  # keep border rivers and a margin around the state
+    area = state.buffer(2500)  # keep the border rivers, drop water well outside the state
     shapely.prepare(area)
     w, s, e, n = unproject(area).bounds
     bbox = (round(w, 2), round(s, 2), round(e, 2), round(n, 2))

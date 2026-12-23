@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Kentucky Invasive Species Map</title>
+  </head>
+  <body>
+    <canvas id="map" tabindex="0" aria-label="Hex map of Kentucky showing terrain. Drag or use arrow keys to pan; plus and minus to zoom; 0 to reset."></canvas>
+
+    <header class="card title-card">
+      <h1>Kentucky Invasive Species</h1>
+      <p>Terrain map</p>
+    </header>
+
+    <div class="card zoom" role="group" aria-label="Zoom">
+      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+      <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+      <button id="zoom-reset" type="button" aria-label="Show whole state">&#8962;</button>
+    </div>
+
+    <div class="card minimap">
+      <canvas id="minimap" aria-label="Minimap. Click or drag to move the view."></canvas>
+    </div>
+
+    <p id="status" class="card status" role="status">Loading map…</p>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

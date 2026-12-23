@@ -1,0 +1,76 @@
+/** Drag, pinch, wheel, double-click and keyboard input. */
+import type { Camera } from "./camera";
+
+export function attachControls(canvas: HTMLCanvasElement, camera: Camera) {
+  const pointers = new Map<number, { x: number; y: number }>();
+
+  canvas.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    canvas.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    canvas.classList.add("dragging");
+  });
+
+  canvas.addEventListener("pointermove", (event) => {
+    const previous = pointers.get(event.pointerId);
+    if (!previous) return;
+    const next = { x: event.clientX, y: event.clientY };
+    const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1];
+    pointers.set(event.pointerId, next);
+    if (!other) {
+      camera.pan(previous.x - next.x, previous.y - next.y);
+      return;
+    }
+    // Two fingers: zoom by the change in spread, pan by the movement of the midpoint.
+    const spread = Math.hypot(next.x - other.x, next.y - other.y);
+    const before = Math.hypot(previous.x - other.x, previous.y - other.y);
+    if (before > 0) camera.zoomAt(spread / before, (next.x + other.x) / 2, (next.y + other.y) / 2, false);
+    camera.pan((previous.x - next.x) / 2, (previous.y - next.y) / 2);
+  });
+
+  const release = (event: PointerEvent) => {
+    pointers.delete(event.pointerId);
+    if (!pointers.size) canvas.classList.remove("dragging");
+  };
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+
+  canvas.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      const lines = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 33 : 1;
+      camera.zoomAt(Math.exp(-event.deltaY * lines * 0.0018), event.clientX, event.clientY);
+    },
+    { passive: false },
+  );
+
+  canvas.addEventListener("dblclick", (event) => {
+    camera.zoomAt(event.shiftKey ? 0.5 : 2, event.clientX, event.clientY);
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target instanceof HTMLInputElement) return;
+    const step = 120;
+    const actions: Record<string, () => void> = {
+      ArrowLeft: () => camera.pan(-step, 0, true),
+      ArrowRight: () => camera.pan(step, 0, true),
+      ArrowUp: () => camera.pan(0, -step, true),
+      ArrowDown: () => camera.pan(0, step, true),
+      "+": () => camera.zoomAt(1.5),
+      "=": () => camera.zoomAt(1.5),
+      "-": () => camera.zoomAt(1 / 1.5),
+      "0": () => camera.reset(),
+    };
+    const action = actions[event.key];
+    if (action) {
+      event.preventDefault();
+      action();
+    }
+  });
+
+  document.getElementById("zoom-in")!.addEventListener("click", () => camera.zoomAt(1.6));
+  document.getElementById("zoom-out")!.addEventListener("click", () => camera.zoomAt(1 / 1.6));
+  document.getElementById("zoom-reset")!.addEventListener("click", () => camera.reset());
+}
