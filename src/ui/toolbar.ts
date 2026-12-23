@@ -11,6 +11,16 @@ export function createToolbar(nav: HTMLElement, lenses: Lens[], choose: (lens: L
     nav.append(button);
     return button;
   });
+  // A mouse wheel only scrolls vertically, so turn it sideways over the row.
+  nav.addEventListener(
+    "wheel",
+    (event) => {
+      if (nav.scrollWidth <= nav.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      nav.scrollLeft += event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 33 : 1);
+    },
+    { passive: false },
+  );
   return (current: Lens) =>
     buttons.forEach((button, i) => {
       button.setAttribute("aria-pressed", String(lenses[i] === current));

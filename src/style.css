@@ -439,6 +439,31 @@ body {
   max-width: calc(100% - 616px);
 }
 
+/* With the panel open, or in a narrower window, the lenses stay in one row that scrolls. */
+.panel-open .lenses {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.panel-open .lenses button {
+  flex: none;
+}
+
+@media (max-width: 1100px) {
+  .lenses {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .lenses button {
+    flex: none;
+  }
+}
+
 .close {
   float: right;
   width: 30px;

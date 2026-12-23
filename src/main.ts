@@ -142,6 +142,7 @@ async function start() {
     if (county && takeFocus) byId("panel").querySelector<HTMLElement>(".close")!.focus({ preventScroll: true });
     else if (!county && hadFocus) canvas.focus({ preventScroll: true });
     document.body.classList.toggle("panel-open", !!county);
+    markLens(lens); // the row just changed width, so bring the chosen lens back into sight
     saveAddress();
     requestDraw();
   }
