@@ -29,6 +29,32 @@ SPECIES = {
     "spotted_lanternfly": "Lycorma delicatula",
     "silver_carp": "Hypophthalmichthys molitrix",
     "zebra_mussel": "Dreissena polymorpha",
+    "tree_of_heaven": "Ailanthus altissima",
+    "garlic_mustard": "Alliaria petiolata",
+    "multiflora_rose": "Rosa multiflora",
+    "oriental_bittersweet": "Celastrus orbiculatus",
+    "burning_bush": "Euonymus alatus",
+    "japanese_knotweed": "Reynoutria japonica",
+    "chinese_silvergrass": "Miscanthus sinensis",
+    "purple_loosestrife": "Lythrum salicaria",
+    "japanese_honeysuckle": "Lonicera japonica",
+    "autumn_olive": "Elaeagnus umbellata",
+    "winter_creeper": "Euonymus fortunei",
+    "poison_hemlock": "Conium maculatum",
+    "chinese_privet": "Ligustrum sinense",
+    "sericea_lespedeza": "Lespedeza cuneata",
+    "japanese_beetle": "Popillia japonica",
+    "stink_bug": "Halyomorpha halys",
+    "feral_hog": "Sus scrofa",
+    "mute_swan": "Cygnus olor",
+    "bighead_carp": "Hypophthalmichthys nobilis",
+    "grass_carp": "Ctenopharyngodon idella",
+    "black_carp": "Mylopharyngodon piceus",
+    "hydrilla": "Hydrilla verticillata",
+    "curlyleaf_pondweed": "Potamogeton crispus",
+    "eurasian_watermilfoil": "Myriophyllum spicatum",
+    "giant_salvinia": "Salvinia molesta",
+    "asian_clam": "Corbicula fluminea",
 }
 
 # (observation id, photo id), chosen by eye from the candidate sheets.
@@ -42,6 +68,31 @@ CHOSEN: dict[str, tuple[int, int]] = {
     "spotted_lanternfly": (382565728, 700118389),
     "silver_carp": (57797084, 92221365),
     "zebra_mussel": (49789766, 79047844),
+    "tree_of_heaven": (98275490, 163586049),
+    "garlic_mustard": (21670658, 33553285),
+    "multiflora_rose": (358644334, 654278277),
+    "oriental_bittersweet": (412329299, 758688534),
+    "burning_bush": (396223456, 726612974),
+    "japanese_knotweed": (308060601, 555738257),
+    "chinese_silvergrass": (187113714, 327154917),
+    "purple_loosestrife": (30824089, 48180816),
+    "japanese_honeysuckle": (6374044, 8043470),
+    "autumn_olive": (154352620, 266693294),
+    "winter_creeper": (303528568, 547088117),
+    "poison_hemlock": (163427401, 282662969),
+    "chinese_privet": (79489989, 130202496),
+    "sericea_lespedeza": (309855488, 559180342),
+    "japanese_beetle": (374816668, 685138781),
+    "stink_bug": (240316467, 428135569),
+    "feral_hog": (22481962, 34825790),
+    "mute_swan": (332589646, 603624738),
+    "bighead_carp": (79596338, 130386384),
+    "grass_carp": (115404853, 194777649),
+    "hydrilla": (34393232, 54124580),
+    "curlyleaf_pondweed": (287209681, 516406246),
+    "eurasian_watermilfoil": (295613361, 532193498),
+    "giant_salvinia": (20404785, 31507403),
+    "asian_clam": (391978900, 718292099),
 }
 
 session = requests.Session()
@@ -66,6 +117,8 @@ def candidates(count=8):
     RAW.mkdir(parents=True, exist_ok=True)
     listing = {}
     for key, name in SPECIES.items():
+        if key in CHOSEN:
+            continue
         found = []
         # Kentucky first, then the rest of the United States.
         for place in (26, 1):

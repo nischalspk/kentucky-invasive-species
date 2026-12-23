@@ -61,5 +61,180 @@
   "license": "CC BY",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
   "source": "https://www.inaturalist.org/observations/49789766"
+ },
+ "tree_of_heaven": {
+  "file": "photos/tree_of_heaven.jpg",
+  "author": "Asher P Higgins",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/98275490"
+ },
+ "garlic_mustard": {
+  "file": "photos/garlic_mustard.jpg",
+  "author": "John Abrams",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/21670658"
+ },
+ "multiflora_rose": {
+  "file": "photos/multiflora_rose.jpg",
+  "author": "Fran Lafferty",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/358644334"
+ },
+ "oriental_bittersweet": {
+  "file": "photos/oriental_bittersweet.jpg",
+  "author": "M. Whitson",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/412329299"
+ },
+ "burning_bush": {
+  "file": "photos/burning_bush.jpg",
+  "author": "Cheryl Stinchcomb",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/396223456"
+ },
+ "japanese_knotweed": {
+  "file": "photos/japanese_knotweed.jpg",
+  "author": "Kitty",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/308060601"
+ },
+ "chinese_silvergrass": {
+  "file": "photos/chinese_silvergrass.jpg",
+  "author": "Kaden Slone",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/187113714"
+ },
+ "purple_loosestrife": {
+  "file": "photos/purple_loosestrife.jpg",
+  "author": "Ethan Rose",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/30824089"
+ },
+ "japanese_honeysuckle": {
+  "file": "photos/japanese_honeysuckle.jpg",
+  "author": "KatieLMiller",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/6374044"
+ },
+ "autumn_olive": {
+  "file": "photos/autumn_olive.jpg",
+  "author": "wilderbombyx",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/154352620"
+ },
+ "winter_creeper": {
+  "file": "photos/winter_creeper.jpg",
+  "author": "wilderbombyx",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/303528568"
+ },
+ "poison_hemlock": {
+  "file": "photos/poison_hemlock.jpg",
+  "author": "wilderbombyx",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/163427401"
+ },
+ "chinese_privet": {
+  "file": "photos/chinese_privet.jpg",
+  "author": "Asher P Higgins",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/79489989"
+ },
+ "sericea_lespedeza": {
+  "file": "photos/sericea_lespedeza.jpg",
+  "author": "Patricia Pennington",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/309855488"
+ },
+ "japanese_beetle": {
+  "file": "photos/japanese_beetle.jpg",
+  "author": "Seth",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/374816668"
+ },
+ "stink_bug": {
+  "file": "photos/stink_bug.jpg",
+  "author": "M. Whitson",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/240316467"
+ },
+ "feral_hog": {
+  "file": "photos/feral_hog.jpg",
+  "author": "Cullen Hanks",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/22481962"
+ },
+ "mute_swan": {
+  "file": "photos/mute_swan.jpg",
+  "author": "Rev. Lee A. Payne, Jr.",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/332589646"
+ },
+ "bighead_carp": {
+  "file": "photos/bighead_carp.jpg",
+  "author": "Daniel Beevers",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/79596338"
+ },
+ "grass_carp": {
+  "file": "photos/grass_carp.jpg",
+  "author": "laneneely",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/115404853"
+ },
+ "hydrilla": {
+  "file": "photos/hydrilla.jpg",
+  "author": "mfeaver",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/34393232"
+ },
+ "curlyleaf_pondweed": {
+  "file": "photos/curlyleaf_pondweed.jpg",
+  "author": "M. Whitson",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/287209681"
+ },
+ "eurasian_watermilfoil": {
+  "file": "photos/eurasian_watermilfoil.jpg",
+  "author": "Tom Erler",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/295613361"
+ },
+ "giant_salvinia": {
+  "file": "photos/giant_salvinia.jpg",
+  "author": "Lauren McLaurin",
+  "license": "CC BY",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://www.inaturalist.org/observations/20404785"
+ },
+ "asian_clam": {
+  "file": "photos/asian_clam.jpg",
+  "author": "Brighton Lee",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://www.inaturalist.org/observations/391978900"
  }
 }

@@ -1,4 +1,5 @@
 /** What each lens colours: a value per hex, sorted into legend bins. */
+import { CATEGORIES, SPECIES, type Category } from "../content/species";
 import type { Counts, Hexes, Sources } from "../data";
 
 export interface Bin {
@@ -11,6 +12,10 @@ export interface Bin {
 export interface Lens {
   id: string;
   name: string;
+  /** Set on a category lens and on the species in it. */
+  category?: Category;
+  /** True for the lens that covers a whole category. */
+  isCategory?: boolean;
   title: string;
   unit: string;
   explain: string;
@@ -26,6 +31,8 @@ export const NO_RECORD = "#1c2538";
 /** One hue, dark to light, checked for even lightness steps on the dark map. */
 const RAMP = ["#8c4a22", "#ac5c20", "#cc6f1e", "#e8842a", "#f7a04a", "#ffbf74", "#ffdfae"];
 const COUNT_EDGES = [1, 2, 4, 10, 32, 100, 317]; // about half a power of ten each
+
+const RICHNESS_EDGES = [1, 2, 3, 5, 8, 12, 18];
 
 const ELEVATION_EDGES = [-Infinity, 150, 220, 300, 400, 550, 750];
 const ELEVATION_COLORS = ["#35573f", "#4a6a42", "#687c43", "#8b8c49", "#b29e5f", "#cfb586", "#e9ddc4"];
@@ -43,10 +50,10 @@ function bin(values: number[], edges: number[], labels: string[], colors: string
   return { bins, binOf };
 }
 
-/** Logarithmic ranges from 1 up to the largest count on this lens. */
-function countBins(values: number[]) {
+/** Ranges from 1 up to the largest count on this lens. */
+function countBins(values: number[], allEdges = COUNT_EDGES) {
   const max = Math.max(...values);
-  const edges = COUNT_EDGES.filter((edge) => edge <= max);
+  const edges = allEdges.filter((edge) => edge <= max);
   const labels = edges.map((edge, i) => {
     const top = i === edges.length - 1 ? max : edges[i + 1] - 1;
     return top > edge ? `${edge}–${top}` : `${edge}`;
@@ -81,9 +88,12 @@ export function buildLenses(hexes: Hexes, counts: Counts, sources: Sources): Len
     ),
   };
 
-  const richness = perHex((row) => row.filter((c) => c > 0).length);
-  const most = Math.max(...richness);
-  const steps = Array.from({ length: most }, (_, i) => i + 1);
+  /** How many of the chosen species have at least one record in each hex. */
+  const richness = (chosen: boolean[]) =>
+    countBins(
+      perHex((row) => row.filter((c, s) => c > 0 && chosen[s]).length),
+      RICHNESS_EDGES,
+    );
   const all: Lens = {
     id: "all",
     name: "All species",
@@ -91,13 +101,28 @@ export function buildLenses(hexes: Hexes, counts: Counts, sources: Sources): Len
     unit: "species",
     explain: `How many of the ${counts.species.length} species have at least one record in each hex.`,
     source: gbif(),
-    ...bin(richness, steps, steps.map(String), RAMP),
-    none: richness.filter((v) => v === 0).length,
+    ...richness(counts.species.map(() => true)),
   };
+
+  const groups = CATEGORIES.map(({ id, name }): Lens => {
+    const chosen = counts.species.map((s) => SPECIES[s.key].category === id);
+    return {
+      id,
+      name,
+      category: id,
+      isCategory: true,
+      title: name,
+      unit: "species",
+      explain: `How many of the ${chosen.filter(Boolean).length} species in this group have at least one record in each hex.`,
+      source: gbif(),
+      ...richness(chosen),
+    };
+  });
 
   const single = counts.species.map((species, s): Lens => ({
     id: species.key,
     name: species.commonName,
+    category: SPECIES[species.key].category,
     title: species.commonName,
     unit: "records",
     explain: `Records of ${species.scientificName} in each hex, on a logarithmic scale. A record is one report, not one organism or an infested area.`,
@@ -105,5 +130,5 @@ export function buildLenses(hexes: Hexes, counts: Counts, sources: Sources): Len
     ...countBins(perHex((row) => row[s])),
   }));
 
-  return [terrain, all, ...single];
+  return [terrain, all, ...groups, ...single];
 }

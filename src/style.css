@@ -184,13 +184,27 @@ body {
   max-width: calc(100% - 264px);
   margin: 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
   gap: 4px;
   padding: 6px;
 }
 
+/* Each row stays on one line, centred when it fits and scrolling when it does not. */
+.lens-row {
+  display: flex;
+  justify-content: safe center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.lens-row[hidden],
+.lens-row button[hidden] {
+  display: none;
+}
+
 .lenses button {
+  flex: none;
   width: 80px;
   display: flex;
   flex-direction: column;
@@ -208,6 +222,11 @@ body {
 .lenses svg {
   width: 24px;
   height: 24px;
+}
+
+.lenses button.within {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
 }
 
 .lenses span {
@@ -439,31 +458,6 @@ body {
   max-width: calc(100% - 616px);
 }
 
-/* With the panel open, or in a narrower window, the lenses stay in one row that scrolls. */
-.panel-open .lenses {
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-
-.panel-open .lenses button {
-  flex: none;
-}
-
-@media (max-width: 1100px) {
-  .lenses {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-
-  .lenses button {
-    flex: none;
-  }
-}
-
 .close {
   float: right;
   width: 30px;
@@ -556,6 +550,34 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.panel h4 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 4px;
+  font-size: 13px;
+}
+
+.panel h4 span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.panel summary {
+  padding: 4px 2px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.no-photo {
+  align-self: start;
+  padding: 12px 8px;
+  border: 1px dashed rgba(169, 176, 192, 0.45);
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .bar-row {
@@ -705,8 +727,29 @@ figcaption b {
   border-bottom: 1px solid rgba(169, 176, 192, 0.2);
 }
 
-.guide article h3 {
+.guide article h4 {
   margin: 0;
+  font: 600 16px/1.2 var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+}
+
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jumps button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(184, 150, 78, 0.55);
+  border-radius: 4px;
+  background: var(--navy-800);
+  color: var(--ink);
+  font: 13px var(--sans);
+  cursor: pointer;
 }
 
 .guide article p {
@@ -836,13 +879,14 @@ figcaption b {
     right: 8px;
     bottom: max(8px, env(safe-area-inset-bottom));
     max-width: calc(100% - 16px);
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
   }
 
-  .lenses button {
-    flex: none;
+  /* All the groups fit across a phone without scrolling. */
+  .lens-row:last-child button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    font-size: 10px;
   }
 
   .legend .explain {

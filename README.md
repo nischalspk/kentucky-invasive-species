@@ -1,6 +1,6 @@
 # Kentucky Invasive Species Map
 
-A full-screen hex map of nine invasive species recorded in Kentucky, with county
+A full-screen hex map of 35 invasive species recorded in Kentucky, with county
 panels, a field guide and shareable links. It is a static site: no server and no
 API keys.
 

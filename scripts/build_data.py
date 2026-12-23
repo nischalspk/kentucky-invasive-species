@@ -37,7 +37,9 @@ PLACES_URL = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gaz
 POPULATION_URL = "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv"
 GADM_KY = "USA.18_1"
 
-# Order and keys match the columns of ky_county_records.csv.
+# The first nine match the columns of ky_county_records.csv; the rest were added from the official
+# Kentucky and federal lists cited in src/content/species.ts.
+CSV_SPECIES = 9
 SPECIES = [
     ("kudzu", "Kudzu", "Pueraria montana"),
     ("amur_honeysuckle", "Amur honeysuckle", "Lonicera maackii"),
@@ -48,6 +50,32 @@ SPECIES = [
     ("spotted_lanternfly", "Spotted lanternfly", "Lycorma delicatula"),
     ("silver_carp", "Silver carp", "Hypophthalmichthys molitrix"),
     ("zebra_mussel", "Zebra mussel", "Dreissena polymorpha"),
+    ("tree_of_heaven", "Tree-of-heaven", "Ailanthus altissima"),
+    ("garlic_mustard", "Garlic mustard", "Alliaria petiolata"),
+    ("multiflora_rose", "Multiflora rose", "Rosa multiflora"),
+    ("oriental_bittersweet", "Oriental bittersweet", "Celastrus orbiculatus"),
+    ("burning_bush", "Burning bush", "Euonymus alatus"),
+    ("japanese_knotweed", "Japanese knotweed", "Reynoutria japonica"),
+    ("chinese_silvergrass", "Chinese silvergrass", "Miscanthus sinensis"),
+    ("purple_loosestrife", "Purple loosestrife", "Lythrum salicaria"),
+    ("japanese_honeysuckle", "Japanese honeysuckle", "Lonicera japonica"),
+    ("autumn_olive", "Autumn olive", "Elaeagnus umbellata"),
+    ("winter_creeper", "Winter creeper", "Euonymus fortunei"),
+    ("poison_hemlock", "Poison hemlock", "Conium maculatum"),
+    ("chinese_privet", "Chinese privet", "Ligustrum sinense"),
+    ("sericea_lespedeza", "Sericea lespedeza", "Lespedeza cuneata"),
+    ("japanese_beetle", "Japanese beetle", "Popillia japonica"),
+    ("stink_bug", "Brown marmorated stink bug", "Halyomorpha halys"),
+    ("feral_hog", "Feral hog", "Sus scrofa"),
+    ("mute_swan", "Mute swan", "Cygnus olor"),
+    ("bighead_carp", "Bighead carp", "Hypophthalmichthys nobilis"),
+    ("grass_carp", "Grass carp", "Ctenopharyngodon idella"),
+    ("black_carp", "Black carp", "Mylopharyngodon piceus"),
+    ("hydrilla", "Hydrilla", "Hydrilla verticillata"),
+    ("curlyleaf_pondweed", "Curly-leaf pondweed", "Potamogeton crispus"),
+    ("eurasian_watermilfoil", "Eurasian watermilfoil", "Myriophyllum spicatum"),
+    ("giant_salvinia", "Giant salvinia", "Salvinia molesta"),
+    ("asian_clam", "Asian clam", "Corbicula fluminea"),
 ]
 
 HEX_RADIUS = 2500.0      # metres, centre to corner: 5 km corner to corner
@@ -454,7 +482,7 @@ def main():
 
 def write_report(counties, county_counts, located, datasets, outside, points,
                  n_hexes, n_border, elevation, rivers, lakes, today):
-    species_keys = [s[0] for s in SPECIES]
+    species_keys = [s[0] for s in SPECIES[:CSV_SPECIES]]
     with CSV_PATH.open(encoding="utf-8-sig", newline="") as f:
         reference = {row["county"]: row for row in csv.DictReader(f)}
     names = [c["name"] for c in counties]
@@ -480,7 +508,7 @@ def write_report(counties, county_counts, located, datasets, outside, points,
              "## Comparison with ky_county_records.csv", "",
              "| Species | CSV records | Map records | CSV counties | Map counties | County values that differ |",
              "|---|---|---|---|---|---|"]
-    for s, (key, common, _) in enumerate(SPECIES):
+    for s, (key, common, _) in enumerate(SPECIES[:CSV_SPECIES]):
         csv_values = [int(reference[n][key]) for n in names]
         map_values = [row[s] for row in county_counts]
         lines.append(f"| {common} | {sum(csv_values)} | {sum(map_values)} | {sum(v > 0 for v in csv_values)} "

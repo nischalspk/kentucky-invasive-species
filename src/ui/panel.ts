@@ -1,5 +1,5 @@
 /** The county side panel. */
-import { CONTACTS, SPECIES } from "../content/species";
+import { CATEGORIES, CONTACTS, SPECIES } from "../content/species";
 import type { MapData } from "../data";
 import { number, rank, type CountyStats } from "../stats";
 import { el, link } from "./dom";
@@ -39,7 +39,7 @@ export function createPanel(
     const close = el("button", { type: "button", class: "close", "aria-label": "Close county panel" }, "×");
     close.addEventListener("click", actions.close);
 
-    const bars = rows.map((row) => {
+    const barFor = (row: (typeof rows)[number]) => {
       const bar = el("i", {});
       bar.style.width = row.count ? `${Math.max(2, (row.count / most) * 100)}%` : "0";
       const button = el(
@@ -51,6 +51,23 @@ export function createPanel(
       );
       button.addEventListener("click", () => actions.lens(row.key));
       return el("li", {}, button);
+    };
+    // By group: what was recorded, with the rest folded away.
+    const groups = CATEGORIES.flatMap(({ id, name }) => {
+      const inGroup = rows.filter((row) => SPECIES[row.key].category === id);
+      const found = inGroup.filter((row) => row.count > 0);
+      const missing = inGroup.filter((row) => row.count === 0);
+      return [
+        el("h4", {}, name, el("span", {}, `${found.length} of ${inGroup.length} recorded`)),
+        found.length > 0 && el("ul", { class: "bars" }, ...found.map(barFor)),
+        missing.length > 0 &&
+          el(
+            "details",
+            {},
+            el("summary", {}, `${missing.length} with no record`),
+            el("ul", { class: "bars" }, ...missing.map(barFor)),
+          ),
+      ];
     });
 
     const kinds = [...new Set(recorded.flatMap((row) => SPECIES[row.key].report)), "any" as const];
@@ -71,7 +88,7 @@ export function createPanel(
       el("div", { class: "ranks" }, place("records", "records"), place("species", "species")),
       el("p", { class: "caveat" }, "Ranks show where people have reported, not only where species are."),
       el("h3", {}, "Records per species"),
-      el("ul", { class: "bars" }, ...bars),
+      ...groups,
       !recorded.length && el("p", {}, "No records here. That does not mean these species are absent."),
       recorded.length > 0 && el("h3", {}, "Recorded here"),
       el(

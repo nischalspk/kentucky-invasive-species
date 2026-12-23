@@ -44,7 +44,7 @@ check("record totals per species match the raw GBIF pages",
 with open(ROOT / "ky_county_records.csv", encoding="utf-8") as f:
     rows = list(csv.DictReader(f))
 check("species totals match ky_county_records.csv",
-      all(sum(int(row[k]) for row in rows) == len(raw[k]) for k in keys))
+      all(sum(int(row[k]) for row in rows) == len(raw[k]) for k in keys if k in rows[0]))
 
 # County of each record, from the Census outlines (lon/lat); records just offshore take the nearest.
 archive = zipfile.ZipFile(RAW / "counties.zip")

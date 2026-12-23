@@ -1,5 +1,5 @@
 /** The field guide pop-up. */
-import { CONTACTS, KDF_EAB_COUNTIES, KDF_REPORT, SPECIES } from "../content/species";
+import { CATEGORIES, CONTACTS, KDF_EAB_COUNTIES, KDF_REPORT, SPECIES } from "../content/species";
 import type { MapData } from "../data";
 import { number, type CountyStats } from "../stats";
 import { el, link } from "./dom";
@@ -10,31 +10,48 @@ export function createGuide(dialog: HTMLDialogElement, data: MapData, counties: 
   const eab = counts.species.findIndex((s) => s.key === "emerald_ash_borer");
   const eabCounties = counties.filter((c) => c.counts[eab] > 0).length;
 
-  const species = () =>
-    counts.species.map((s) => {
-      const info = SPECIES[s.key];
-      const where = counties.filter((c) => c.counts[counts.species.indexOf(s)] > 0).length;
-      return el(
-        "article",
+  const entry = (s: (typeof counts.species)[number]) => {
+    const info = SPECIES[s.key];
+    const where = counties.filter((c) => c.counts[counts.species.indexOf(s)] > 0).length;
+    const origin = info.nativeTo ? ` · from ${info.nativeTo}` : "";
+    return el(
+      "article",
+      {},
+      photo(photos, s.key, s.commonName),
+      el(
+        "div",
         {},
-        photo(photos, s.key, s.commonName),
+        el("h4", {}, s.commonName),
+        el("p", { class: "latin" }, el("i", {}, s.scientificName), ` · ${info.group}${origin}`),
+        el("p", { class: "stat" }, `${number(s.records)} records in ${where} counties`),
+        el("p", {}, info.about),
+        info.action && el("p", { class: "tip" }, info.action),
         el(
-          "div",
-          {},
-          el("h3", {}, s.commonName),
-          el("p", { class: "latin" }, el("i", {}, s.scientificName), ` · ${info.group} · from ${info.nativeTo}`),
-          el("p", { class: "stat" }, `${number(s.records)} records in ${where} counties`),
-          el("p", {}, info.about),
-          info.action && el("p", { class: "tip" }, info.action),
-          el(
-            "p",
-            { class: "cite" },
-            "Sources: ",
-            ...info.sources.flatMap((source, i) => [i ? "; " : "", link(source.url, source.name)]),
-          ),
+          "p",
+          { class: "cite" },
+          "Sources: ",
+          ...info.sources.flatMap((source, i) => [i ? "; " : "", link(source.url, source.name)]),
         ),
-      );
+      ),
+    );
+  };
+
+  /** The species, under a heading per group, with a button to jump to each. */
+  const species = () => {
+    const sections = CATEGORIES.map(({ id, name }) => {
+      const inGroup = counts.species
+        .filter((s) => SPECIES[s.key].category === id)
+        .sort((a, b) => a.commonName.localeCompare(b.commonName));
+      const heading = el("h3", { tabindex: "-1" }, `${name} (${inGroup.length})`);
+      const jump = el("button", { type: "button" }, `${name} (${inGroup.length})`);
+      jump.addEventListener("click", () => {
+        heading.scrollIntoView({ block: "start" });
+        heading.focus({ preventScroll: true });
+      });
+      return { jump, section: el("section", {}, heading, ...inGroup.map(entry)) };
     });
+    return [el("div", { class: "jumps" }, ...sections.map((s) => s.jump)), ...sections.map((s) => s.section)];
+  };
 
   const act = () => [
     el("p", {}, "If you think you have found one of these species, photograph it, note exactly where, and report it."),

@@ -4,7 +4,7 @@ GBIF records retrieved 2026-12-23.
 
 ## Built
 
-- 120 counties, 6510 hexes (73 just outside the state line, added because they hold records)
+- 120 counties, 6537 hexes (100 just outside the state line, added because they hold records)
 - Hex mean elevation from 86 m to 1065 m
 - 269 river lines, 106 lake and wide-river polygons
 
@@ -65,7 +65,7 @@ The map places each record with the Census county outlines it draws. Counting in
 
 ## Records outside every county outline
 
-48 records fall just outside the Census outlines and were given the nearest county (farthest: 266 m).
+131 records fall just outside the Census outlines and were given the nearest county (farthest: 271 m).
 
 ## Where the records come from
 
@@ -80,6 +80,32 @@ The map places each record with the Census county outlines it draws. Counting in
 | Spotted lanternfly | iNaturalist Research-grade Observations | 100% | 50 |
 | Silver carp | USGS Nonindigenous Aquatic Species database | 99% | 0 |
 | Zebra mussel | USGS Nonindigenous Aquatic Species database | 78% | 0 |
+| Tree-of-heaven | iNaturalist Research-grade Observations | 90% | 39 |
+| Garlic mustard | iNaturalist Research-grade Observations | 83% | 65 |
+| Multiflora rose | iNaturalist Research-grade Observations | 95% | 96 |
+| Oriental bittersweet | iNaturalist Research-grade Observations | 96% | 14 |
+| Burning bush | iNaturalist Research-grade Observations | 72% | 31 |
+| Japanese knotweed | iNaturalist Research-grade Observations | 90% | 15 |
+| Chinese silvergrass | iNaturalist Research-grade Observations | 81% | 8 |
+| Purple loosestrife | iNaturalist Research-grade Observations | 85% | 2 |
+| Japanese honeysuckle | iNaturalist Research-grade Observations | 79% | 79 |
+| Autumn olive | iNaturalist Research-grade Observations | 88% | 39 |
+| Winter creeper | iNaturalist Research-grade Observations | 98% | 115 |
+| Poison hemlock | iNaturalist Research-grade Observations | 94% | 43 |
+| Chinese privet | iNaturalist Research-grade Observations | 69% | 16 |
+| Sericea lespedeza | iNaturalist Research-grade Observations | 95% | 41 |
+| Japanese beetle | iNaturalist Research-grade Observations | 77% | 140 |
+| Brown marmorated stink bug | iNaturalist Research-grade Observations | 99% | 106 |
+| Feral hog | iNaturalist Research-grade Observations | 83% | 1 |
+| Mute swan | EOD – eBird Observation Dataset | 97% | 5 |
+| Bighead carp | USGS Nonindigenous Aquatic Species database | 98% | 0 |
+| Grass carp | USGS Nonindigenous Aquatic Species database | 94% | 3 |
+| Black carp | USGS Nonindigenous Aquatic Species database | 94% | 0 |
+| Hydrilla | USGS Nonindigenous Aquatic Species database | 69% | 0 |
+| Curly-leaf pondweed | iNaturalist Research-grade Observations | 79% | 1 |
+| Eurasian watermilfoil | iNaturalist Research-grade Observations | 72% | 1 |
+| Giant salvinia | iNaturalist Research-grade Observations | 100% | 0 |
+| Asian clam | iNaturalist Research-grade Observations | 41% | 22 |
 
 ## Silver carp in Breckinridge County
 
