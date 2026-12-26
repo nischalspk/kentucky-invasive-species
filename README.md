@@ -4,6 +4,20 @@ A full-screen hex map of 35 invasive species recorded in Kentucky, with county
 panels, a field guide and shareable links. It is a static site: no server and no
 API keys.
 
+**Live site:** https://nischalspk.github.io/kentucky-invasive-species/
+
+![Demo of the map](docs/demo.gif)
+
+[Watch the demo as an MP4](docs/demo.mp4)
+
+| All species | Plants and a county panel |
+| --- | --- |
+| ![All species](docs/screenshots/01-all-species.png) | ![Plants lens with the Fayette County panel](docs/screenshots/02-plants-county.png) |
+| **Aquatic species** | **Terrain** |
+| ![Aquatic lens](docs/screenshots/03-aquatic.png) | ![Terrain lens](docs/screenshots/04-terrain.png) |
+| **Field guide** | **Phone** |
+| ![Field guide](docs/screenshots/05-field-guide.png) | <img src="docs/screenshots/06-phone.png" alt="Phone layout" width="240"> |
+
 ## Read the numbers with care
 
 - A record is one report, not one organism or an infested area.
